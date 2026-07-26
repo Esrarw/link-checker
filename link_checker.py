@@ -142,7 +142,15 @@ class LinkCheckerApp(ctk.CTk):
         ).start()
 
     def check_link(self, url):
+        # --- التعديل هنا لاختصار الرابط في العرض ---
+        display_url = url
+        max_length = 40  # أقصى طول للرابط المراد عرضه
+        if len(url) > max_length:
+            display_url = url[:max_length] + "..."
+        # ----------------------------------------
+
         try:
+            # نستخدم الرابط الأصلي الكامل للطلب
             response = requests.head(url, allow_redirects=True, timeout=5)
             status = response.status_code
 
@@ -154,7 +162,7 @@ class LinkCheckerApp(ctk.CTk):
                 )
                 self.result_box.insert(
                     "1.0",
-                    f"الرابط: {url}\nحالة الاستجابة: {status} OK\nالنتيجة: الرابط شغال وسليم 100%.",
+                    f"الرابط: {display_url}\nحالة الاستجابة: {status} OK\nالنتيجة: الرابط شغال وسليم 100%.",
                 )
             elif 300 <= status < 400:
                 self.status_label.configure(
@@ -162,15 +170,16 @@ class LinkCheckerApp(ctk.CTk):
                 )
                 self.result_box.insert(
                     "1.0",
-                    f"الرابط: {url}\nحالة الاستجابة: {status} Redirect\nالنتيجة: الرابط يعمل ولكنه يحيل لعنوان آخر.",
+                    f"الرابط: {display_url}\nحالة الاستجابة: {status} Redirect\nالنتيجة: الرابط يعمل ولكنه يحيل لعنوان آخر.",
                 )
             else:
                 self.status_label.configure(
                     text="الرابط مكسور أو غير متاح ❌", text_color="red"
                 )
+                # استخدام display_url في العرض
                 self.result_box.insert(
                     "1.0",
-                    f"الرابط: {url}\nرمز الخطأ: {status}\nالنتيجة: الرابط لا يعمل (Broken Link).",
+                    f"الرابط: {display_url}\nرمز الخطأ: {status}\nالنتيجة: (Broken Link).الرابط لا يعمل",
                 )
 
         except requests.exceptions.RequestException as e:
@@ -179,7 +188,7 @@ class LinkCheckerApp(ctk.CTk):
             )
             self.result_box.insert(
                 "1.0",
-                f"الرابط: {url}\nتفاصيل الخطأ: لم يتم التمكن من الوصول للنطاق أو انقطعت الاستجابة.\n({e})",
+                f"الرابط: {display_url}\nتفاصيل الخطأ: لم يتم التمكن من الوصول للنطاق أو انقطعت الاستجابة.\n({e})",
             )
 
         finally:
